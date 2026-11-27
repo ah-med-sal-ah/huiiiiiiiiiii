@@ -30,7 +30,8 @@
           "cameraPermission": "La caméra sert à lire les codes-barres et QR codes de vos articles.",
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }

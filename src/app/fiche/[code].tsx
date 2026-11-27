@@ -2,8 +2,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import BanniereReseau from '../../components/BanniereReseau';
 import Bouton from '../../components/Bouton';
 import Champ from '../../components/Champ';
+import { vibrerRefus, vibrerSucces } from '../../retour';
 import { useInventaire } from '../../state/InventaireContext';
 import { espace, rayon, useCouleurs } from '../../theme';
 import { Article, Sens } from '../../types';
@@ -18,7 +20,11 @@ export default function FicheScreen() {
   const article = articles.find((a) => a.code === code);
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: c.fond }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <BanniereReseau />
       <ScrollView
         style={{ backgroundColor: c.fond }}
         contentContainerStyle={[styles.contenu, { paddingBottom: insets.bottom + espace.l }]}
@@ -38,6 +44,7 @@ function FormulaireCreation({ code }: { code: string }) {
   const [designation, setDesignation] = useState('');
   const [quantite, setQuantite] = useState('0');
   const [erreurs, setErreurs] = useState<{ designation?: string; quantite?: string; general?: string }>({});
+  const [envoi, setEnvoi] = useState(false);
 
   async function valider() {
     const nouvellesErreurs: typeof erreurs = {};
@@ -45,10 +52,19 @@ function FormulaireCreation({ code }: { code: string }) {
     const q = lireEntier(quantite);
     if (q === null) nouvellesErreurs.quantite = 'Entrez un nombre entier supérieur ou égal à 0.';
     setErreurs(nouvellesErreurs);
-    if (Object.keys(nouvellesErreurs).length > 0 || q === null) return;
+    if (Object.keys(nouvellesErreurs).length > 0 || q === null) {
+      vibrerRefus();
+      return;
+    }
 
+    setEnvoi(true);
     const resultat = await creerArticle(code, designation, q);
-    if (!resultat.ok) setErreurs({ general: resultat.message });
+    setEnvoi(false);
+    if (resultat.ok) vibrerSucces();
+    else {
+      vibrerRefus();
+      setErreurs({ general: resultat.message });
+    }
   }
 
   return (
@@ -79,7 +95,7 @@ function FormulaireCreation({ code }: { code: string }) {
       />
       {erreurs.general && <Text style={[styles.message, { color: c.erreur }]}>{erreurs.general}</Text>}
 
-      <Bouton titre="Créer l'article" icone="checkmark-circle-outline" onPress={valider} />
+      <Bouton titre="Créer l'article" icone="checkmark-circle-outline" onPress={valider} desactive={envoi} />
     </View>
   );
 }
@@ -91,15 +107,21 @@ function FicheConnue({ article }: { article: Article }) {
   const [quantite, setQuantite] = useState('1');
   const [erreurQuantite, setErreurQuantite] = useState<string>();
   const [message, setMessage] = useState<{ texte: string; ok: boolean }>();
+  const [envoi, setEnvoi] = useState(false); // évite les doubles appuis pendant l'appel API
 
   async function mouvement(sens: Sens) {
     const q = lireEntier(quantite);
     if (q === null || q === 0) {
+      vibrerRefus();
       setErreurQuantite('Entrez un nombre entier supérieur à 0.');
       return;
     }
     setErreurQuantite(undefined);
+    setEnvoi(true);
     const resultat = await enregistrerMouvement(article.code, sens, q);
+    setEnvoi(false);
+    if (resultat.ok) vibrerSucces();
+    else vibrerRefus(); // ex. sortie qui rendrait le stock négatif
     setMessage({ texte: resultat.message, ok: resultat.ok });
   }
 
@@ -131,10 +153,16 @@ function FicheConnue({ article }: { article: Article }) {
 
       <View style={styles.boutons}>
         <View style={styles.flex}>
-          <Bouton titre="Entrée" icone="add-circle-outline" onPress={() => mouvement('entree')} />
+          <Bouton titre="Entrée" icone="add-circle-outline" onPress={() => mouvement('entree')} desactive={envoi} />
         </View>
         <View style={styles.flex}>
-          <Bouton titre="Sortie" icone="remove-circle-outline" variante="corail" onPress={() => mouvement('sortie')} />
+          <Bouton
+            titre="Sortie"
+            icone="remove-circle-outline"
+            variante="corail"
+            onPress={() => mouvement('sortie')}
+            desactive={envoi}
+          />
         </View>
       </View>
 

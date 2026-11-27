@@ -2,21 +2,23 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { ReactNode, useCallback, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import BanniereReseau from '../../components/BanniereReseau';
 import Bouton from '../../components/Bouton';
 import LigneArticle from '../../components/LigneArticle';
+import { vibrerRefus, vibrerSucces } from '../../retour';
 import { useInventaire } from '../../state/InventaireContext';
 import { espace, rayon, TACTILE_MIN, useCouleurs } from '../../theme';
 import { Sens } from '../../types';
 
 /** Met en minuscules et enlève les accents : « Câble » et « cable » sont équivalents. */
 function normaliser(texte: string): string {
-  return texte.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  return texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
 /** Écran Liste : tous les articles, avec un filtre en direct par désignation ou code. */
 export default function ListeScreen() {
   const c = useCouleurs();
-  const { articles, enregistrerMouvement } = useInventaire();
+  const { articles, enregistrerMouvement, synchroniser, synchronisation, enLigne } = useInventaire();
   const [recherche, setRecherche] = useState('');
   const [message, setMessage] = useState<{ texte: string; ok: boolean }>();
 
@@ -34,6 +36,8 @@ export default function ListeScreen() {
   const mouvementRapide = useCallback(
     async (code: string, sens: Sens) => {
       const resultat = await enregistrerMouvement(code, sens, 1);
+      if (resultat.ok) vibrerSucces();
+      else vibrerRefus();
       setMessage({ texte: resultat.message, ok: resultat.ok });
     },
     [enregistrerMouvement],
@@ -41,6 +45,7 @@ export default function ListeScreen() {
 
   return (
     <View style={[styles.conteneur, { backgroundColor: c.fond }]}>
+      <BanniereReseau />
       <View style={[styles.recherche, { backgroundColor: c.surface, borderColor: c.bordure }]}>
         <Ionicons name="search" size={20} color={c.texteSecondaire} />
         <TextInput
@@ -72,6 +77,9 @@ export default function ListeScreen() {
         ItemSeparatorComponent={() => <View style={{ height: espace.s }} />}
         contentContainerStyle={[styles.liste, filtres.length === 0 && styles.listeVide]}
         keyboardShouldPersistTaps="handled"
+        // Tirer la liste vers le bas : synchronisation avec le serveur
+        refreshing={synchronisation}
+        onRefresh={enLigne ? synchroniser : undefined}
         ListEmptyComponent={
           articles.length === 0 ? (
             <EtatVide

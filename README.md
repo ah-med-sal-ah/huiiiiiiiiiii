@@ -23,6 +23,10 @@ npm start
 
 Le serveur écoute sur le port **3005** et sur toutes les interfaces
 (`--host 0.0.0.0`), pour être joignable depuis le téléphone.
+Au premier lancement, Windows peut demander d'autoriser Node.js dans le pare-feu :
+il faut accepter pour les **réseaux privés**, sinon le téléphone ne pourra pas joindre l'API.
+
+Test rapide depuis le navigateur du téléphone : `http://10.186.144.68:3005/articles`.
 
 Routes disponibles :
 
@@ -56,6 +60,32 @@ export const API_URL = 'http://10.186.144.68:3005';
 `10.186.144.68` est l'adresse IP du PC sur le réseau Wi-Fi local
 (commande `ipconfig`, ligne « Adresse IPv4 » de la carte Wi-Fi).
 Si le réseau change, il faut mettre à jour cette adresse.
+
+## Fonctionnement hors ligne
+
+- Les données (articles + file d'attente) sont enregistrées sur le téléphone avec
+  AsyncStorage, avec un numéro de version (`src/storage.ts`).
+- Sans réseau, un bandeau « Hors ligne » s'affiche et chaque mouvement
+  (code, sens, quantité, date) est ajouté à une file d'attente persistée.
+- Au retour du réseau, la file est envoyée dans l'ordre : chaque succès est
+  retiré, les échecs sont gardés pour un prochain essai.
+
+## Structure
+
+```
+src/app/              écrans (Expo Router)
+  _layout.tsx         pile racine + thème + fournisseur de données
+  (tabs)/_layout.tsx  barre d'onglets Liste / Scan
+  (tabs)/index.tsx    écran Liste
+  (tabs)/scan.tsx     écran Scan (caméra)
+  fiche/[code].tsx    écran Fiche (reçoit le code en paramètre)
+src/components/       composants réutilisables (Bouton, Champ, LigneArticle...)
+src/state/            contexte React : données, synchronisation, NetInfo
+src/api.ts            appels HTTP vers json-server
+src/storage.ts        persistance AsyncStorage versionnée
+src/config.ts         adresse de l'API
+backend/              json-server (db.json)
+```
 
 ## Vérification TypeScript
 

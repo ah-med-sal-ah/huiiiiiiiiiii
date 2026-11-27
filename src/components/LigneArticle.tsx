@@ -29,9 +29,14 @@ function LigneArticle({ article, onOuvrir, onMouvement }: Props) {
         <Text style={[styles.designation, { color: c.texte }]} numberOfLines={1}>
           {article.designation}
         </Text>
-        <Text style={[styles.code, { color: c.texteSecondaire }]} numberOfLines={1}>
-          {article.code}
-        </Text>
+        <View style={styles.ligneCode}>
+          {article.aSynchroniser && (
+            <Ionicons name="cloud-offline-outline" size={14} color={c.avertissement} accessibilityLabel="Pas encore envoyé au serveur" />
+          )}
+          <Text style={[styles.code, { color: c.texteSecondaire }]} numberOfLines={1}>
+            {article.code}
+          </Text>
+        </View>
       </View>
 
       <View style={[styles.pastille, { backgroundColor: c.surfaceAlt }]}>
@@ -77,7 +82,8 @@ const styles = StyleSheet.create({
   },
   textes: { flex: 1, gap: 2 },
   designation: { fontSize: 17, fontWeight: '700' },
-  code: { fontSize: 14, fontVariant: ['tabular-nums'] },
+  ligneCode: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  code: { flexShrink: 1, fontSize: 14, fontVariant: ['tabular-nums'] },
   pastille: {
     flexDirection: 'row',
     alignItems: 'center',

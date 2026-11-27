@@ -3,6 +3,8 @@ export type Article = {
   code: string;
   designation: string;
   quantite: number;
+  /** true si l'article a été créé hors ligne et n'est pas encore sur le serveur. */
+  aSynchroniser?: boolean;
 };
 
 /** Sens d'un mouvement de stock. */

@@ -1,0 +1,17 @@
+{
+  "articles": [
+    {
+      "id": "6191234567890",
+      "code": "6191234567890",
+      "designation": "Ramette papier A4",
+      "quantite": 25
+    },
+    {
+      "id": "3017620422003",
+      "code": "3017620422003",
+      "designation": "Câble USB-C 1 m",
+      "quantite": 8
+    }
+  ],
+  "mouvements": []
+}

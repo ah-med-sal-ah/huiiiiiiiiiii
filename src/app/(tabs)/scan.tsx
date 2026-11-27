@@ -3,7 +3,9 @@ import { BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-ca
 import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Linking, StyleSheet, Text, TextInput, View } from 'react-native';
+import BanniereReseau from '../../components/BanniereReseau';
 import Bouton from '../../components/Bouton';
+import { vibrerSucces } from '../../retour';
 import { espace, rayon, TACTILE_MIN, useCouleurs } from '../../theme';
 
 /** Écran Scan : lit les codes-barres et QR codes avec la caméra, puis ouvre la Fiche. */
@@ -40,6 +42,8 @@ export default function ScanScreen() {
   }
 
   function surScan(resultat: BarcodeScanningResult) {
+    if (verrou.current || !resultat.data.trim()) return;
+    vibrerSucces(); // retour haptique : code bien lu
     ouvrirFiche(resultat.data);
   }
 
@@ -94,6 +98,7 @@ export default function ScanScreen() {
   // 3) Permission accordée : caméra (montée seulement si l'onglet est affiché)
   return (
     <View style={[styles.plein, { backgroundColor: c.fond }]}>
+      <BanniereReseau />
       <View style={styles.zoneCamera}>
         {estAffiche && (
           <CameraView
