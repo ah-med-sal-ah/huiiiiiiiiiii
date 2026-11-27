@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import EcranChargement from '../components/EcranChargement';
 import { InventaireProvider } from '../state/InventaireContext';
 import { useCouleurs } from '../theme';
 
@@ -36,6 +37,7 @@ export default function RootLayout() {
             {/* dangerouslySingular : une seule Fiche à la fois dans la pile (pas de doublons) */}
             <Stack.Screen name="fiche/[code]" options={{ title: 'Fiche article' }} dangerouslySingular />
           </Stack>
+          <EcranChargement />
           <StatusBar style="auto" />
         </ThemeProvider>
       </InventaireProvider>
