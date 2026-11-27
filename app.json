@@ -23,7 +23,14 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "La caméra sert à lire les codes-barres et QR codes de vos articles.",
+          "recordAudioAndroid": false
+        }
+      ]
     ]
   }
 }

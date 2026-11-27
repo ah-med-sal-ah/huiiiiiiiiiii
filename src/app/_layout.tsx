@@ -31,7 +31,8 @@ export default function RootLayout() {
       <ThemeProvider value={theme}>
         <Stack screenOptions={{ headerTitleStyle: { fontWeight: '700' } }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="fiche/[code]" options={{ title: 'Fiche article' }} />
+          {/* dangerouslySingular : une seule Fiche à la fois dans la pile (pas de doublons) */}
+          <Stack.Screen name="fiche/[code]" options={{ title: 'Fiche article' }} dangerouslySingular />
         </Stack>
         <StatusBar style="auto" />
       </ThemeProvider>
